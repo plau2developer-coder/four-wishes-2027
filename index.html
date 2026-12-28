@@ -28,22 +28,44 @@ b{position:absolute;pointer-events:none;color:#ffdf87;animation:blink 2s infinit
 @media(orientation:landscape) and (max-height:550px){main{width:100%;max-width:850px}#hero{background-size:100% 100%,49% auto;background-position:center,right bottom;background-image:linear-gradient(90deg,#09132d 51%,transparent 60%),url(1.jpg)}#intro{top:26%;width:50%}#end img{display:none}#end{line-height:1.15}#end p,small,p{font-size:14px}header,footer{padding:4px 3%}}
 #hero{background:linear-gradient(#071026,#142548)}#hero:before{content:"";position:absolute;inset:36% 0 0;background:linear-gradient(#0e1b36 0%,transparent 20%,transparent 78%,#04091de6),url(1.jpg) center bottom/100% auto no-repeat;max-height:46%;top:auto;height:46%;max-height:min(46%,82vw,418px)} @media(min-aspect-ratio:1/2){#hero:before{height:min(46%,46dvh,82vw,418px)}} @media(orientation:landscape) and (max-height:550px){#hero:before{inset:0 0 0 auto;width:49%;height:100%;max-height:none;background-size:100% 100%,auto 145%}}
 @media(orientation:portrait),(min-height:551px){#hero:before{bottom:7%;background-image:linear-gradient(#0e1b36,transparent 16%,transparent 78%,#142548),url(1.jpg)}#intro{top:12%}}
+
+#address{margin:1.5dvh auto 0;padding:0 6%;color:#ffda82;line-height:1.35;overflow-wrap:anywhere}#address span{display:block}#address span+span{margin-top:.5dvh}#end #recipient,#end #sender{font:600 clamp(14px,2.3dvh,21px) system-ui,sans-serif;color:#ffda82;line-height:1.35;overflow-wrap:anywhere;margin:.6dvh 0}#end{min-height:0;overflow:auto}#end img{width:min(60%,27dvh)}#end .share-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:10px}
+dialog{width:min(92vw,410px);max-height:calc(100dvh - 24px);overflow:auto;color:#fff7df;background:#142548;border:1px solid #ffe6b680;border-radius:20px;padding:22px;box-shadow:0 20px 70px #0009;text-align:left}dialog::backdrop{background:#04091dcc}dialog h2{font-size:22px;color:#ffda82;margin:0 0 8px}dialog p{font-size:14px;line-height:1.5;margin:0 0 16px}dialog label{display:block;font-size:15px;font-weight:600;margin:12px 0 6px}dialog input{display:block;width:100%;min-height:46px;border:1px solid #ffe6b680;border-radius:10px;background:#09132d;color:#fff7df;font:16px system-ui,sans-serif;padding:10px 12px}dialog input:focus{outline:2px solid #ffda82;outline-offset:2px}.dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}.dialog-actions button{border-radius:30px;padding:0 18px;border:1px solid #ffe6b680}.dialog-actions .gold{border:0}#copyFallback{margin-top:14px}#copyFallback label{font-size:14px}
 </style></head><body>
 <main id="book">
 <div aria-hidden="true" id="hero"></div>
 <header><button id="music" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 17V5l12-3v14M9 9l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg>音樂</button><span id="status" aria-live="polite"></span><button id="voice" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>粵語旁白</button></header>
-<section id="intro"><small>✦　2027 新年快樂　✦</small><h1>打工仔的<strong>四大願望</strong></h1><p>新一年，唔貪心，四個願望就夠！</p><p id="from" style="color:#ffda82"></p></section>
+<section id="intro"><small>✦　2027 新年快樂　✦</small><h1>打工仔的<strong>四大願望</strong></h1><p>新一年，唔貪心，四個願望就夠！</p><p id="address" hidden><span id="to"></span><span id="from"></span></p></section>
 <img id="picture" hidden alt="">
-<section id="end" hidden><img src="cover.jpg" alt="四個願望大合照"><h2>四個願望<br>都變成真</h2><p><span>新一年，祝你有時間做鍾意嘅事，</span><span>有心情陪鍾意嘅人。新年快樂！</span></p><div id="sender"></div><a id="share" class="gold" style="padding:0 22px;border-radius:32px">分享至 WhatsApp</a> <button id="copy" style="border:1px solid #ffe6b642;border-radius:32px;font-size:14px">複製網址</button></section>
+<section id="end" hidden><img src="cover.jpg" alt="四個願望大合照"><h2>四個願望<br>都變成真</h2><p><span>新一年，祝你有時間做鍾意嘅事，</span><span>有心情陪鍾意嘅人。新年快樂！</span></p><div id="recipient" hidden></div><div id="sender" hidden></div><div class="share-actions"><button id="share" class="gold" style="padding:0 22px;border-radius:32px">分享至 WhatsApp</button><button id="copy" style="border:1px solid #ffe6b642;border-radius:32px;font-size:14px">複製網址</button></div></section>
 <footer><button id="back">‹ 上一張</button><div id="dots"></div><button id="go" class="gold"></button></footer>
 <div id="notice" role="status" hidden></div><audio id="song" loop preload="none" src="music.mp3"></audio><audio id="narration" preload="none"></audio>
 </main>
+<dialog id="personalise" aria-labelledby="personaliseTitle"><form id="personaliseForm"><h2 id="personaliseTitle">製作自己的賀卡</h2><p>請輸入你的名字及收卡人的名字，送出專屬的新年祝福。</p><label for="senderInput">你的名字（送卡人）</label><input id="senderInput" name="sender" type="text" required maxlength="30" placeholder="例如：小明" autocomplete="off"><label for="recipientInput">收卡人的名字</label><input id="recipientInput" name="recipient" type="text" required maxlength="30" placeholder="例如：陳小姐／好友們" autocomplete="off"><div class="dialog-actions"><button id="cancel" type="button">取消</button><button id="sendPersonalised" type="submit" class="gold">分享至 WhatsApp</button></div><div id="copyFallback" hidden><label for="personalLink">請長按以下網址複製：</label><input id="personalLink" readonly></div></form></dialog>
 <script>
-const $=s=>document.getElementById(s),nameText=(new URLSearchParams(location.search).get('name')||new URLSearchParams(location.search).get('from')||'').trim().slice(0,18)||'Philip';
+const $=s=>document.getElementById(s),params=new URLSearchParams(location.search),cleanName=s=>(s||'').trim().slice(0,30),nameText=cleanName(params.get('name')||params.get('from')),recipientText=cleanName(params.get('to')||params.get('recipient'));
+const cardBase='https://plau2developer-coder.github.io/four-wishes-2027/';
 const lines=['新年快樂！新一年，唔貪心，四個願望就夠！','祝你十二個月都開心，五十二個星期都有好消息！三百六十五日，一個訊息搞得掂嘅事，一律唔使開會！','祝你有個難忘嘅假期，仲有個一收工就識得停止傳訊息嘅老闆！','祝你嘅煩惱，好似元旦開始嘅減肥大計咁，捱唔過早餐！','祝你密碼一次就輸入啱，每次行入房，都記得自己想攞乜嘢！','四個願望都變成真！新一年，祝你有時間做鍾意嘅事，有心情陪鍾意嘅人。新年快樂！'];
 let page=0,talking=false,timer,x,y;
-$('from').textContent=nameText+' 送上新年祝福';$('sender').textContent='— '+nameText;
-const shareURL=new URL('https://plau2developer-coder.github.io/four-wishes-2027/');shareURL.searchParams.set('name',nameText);shareURL.searchParams.set('lang','zh');$('share').href='https://wa.me/?text='+encodeURIComponent(shareURL.href);$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(shareURL.href);toast('已複製賀卡網址')}catch{toast('請長按分享網址複製')}};
+$('address').hidden=!(nameText||recipientText);
+$('to').hidden=$('recipient').hidden=!recipientText;
+$('from').hidden=$('sender').hidden=!nameText;
+$('to').textContent=recipientText?'致 '+recipientText:'';
+$('from').textContent=nameText?nameText+' 送上新年祝福':'';
+$('recipient').textContent=recipientText?'致 '+recipientText:'';
+$('sender').textContent=nameText?'— '+nameText+' 敬賀':'';
+let shareMode='whatsapp';
+const personalDialog=$('personalise'),personalForm=$('personaliseForm');
+function openPersonalise(mode){shareMode=mode;personalForm.reset();$('senderInput').setCustomValidity('');$('recipientInput').setCustomValidity('');$('copyFallback').hidden=true;$('sendPersonalised').textContent=mode==='copy'?'複製專屬網址':'分享至 WhatsApp';personalDialog.showModal();$('senderInput').focus()}
+$('share').onclick=()=>openPersonalise('whatsapp');
+$('copy').onclick=()=>openPersonalise('copy');
+$('cancel').onclick=()=>personalDialog.close();
+for(const id of ['senderInput','recipientInput'])$(id).addEventListener('input',()=>$(id).setCustomValidity(''));
+function personalisedURL(sender,recipient){const u=new URL(cardBase);u.searchParams.set('name',sender);u.searchParams.set('to',recipient);u.searchParams.set('lang','zh');return u.href}
+personalForm.onsubmit=async e=>{e.preventDefault();const sender=cleanName($('senderInput').value),recipient=cleanName($('recipientInput').value);if(!sender||!recipient){const field=$(sender?'recipientInput':'senderInput');field.setCustomValidity('請輸入名字');field.reportValidity();return}
+const href=personalisedURL(sender,recipient);if(shareMode==='whatsapp'){personalDialog.close();location.href='https://wa.me/?text='+encodeURIComponent(href);return}
+try{await navigator.clipboard.writeText(href);personalDialog.close();toast('已複製你的專屬賀卡網址')}catch{$('copyFallback').hidden=false;$('personalLink').value=href;$('personalLink').focus();$('personalLink').select()}};
+
 for(let i=0;i<22;i++){let star=document.createElement('b');star.textContent='✦';star.style.cssText='left:'+Math.random()*98+'%;top:'+Math.random()*44+'%;font-size:'+(6+Math.random()*13)+'px;animation-delay:-'+Math.random()*3+'s';$('hero').append(star)}
 function toast(t){$('notice').textContent=t;$('notice').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('notice').hidden=true,3800)}
 const narration=$('narration'),song=$('song');
@@ -61,7 +83,7 @@ $('back').hidden=!n;$('back').textContent=n===1?'‹ 封面':'‹ 上一張';$('
 $('go').onclick=()=>show((page+1)%6);$('back').onclick=()=>show(page-1);
 $('book').ontouchstart=e=>{x=e.touches[0].clientX;y=e.touches[0].clientY};
 $('book').ontouchend=e=>{let d=x-e.changedTouches[0].clientX;if(Math.abs(d)>45&&Math.abs(d)>Math.abs(y-e.changedTouches[0].clientY))show(page+Math.sign(d))};
-onkeydown=e=>{if(e.key==='ArrowRight')show(page+1);if(e.key==='ArrowLeft')show(page-1)};
+onkeydown=e=>{if(personalDialog.open||/^(INPUT|TEXTAREA|BUTTON)$/.test(e.target.tagName))return;if(e.key==='ArrowRight')show(page+1);if(e.key==='ArrowLeft')show(page-1)};
 document.onvisibilitychange=()=>{if(document.hidden){$('song').pause();$('music').ariaPressed='false';narration.pause();restoreMusic();talking=false;$('voice').ariaPressed='false'}};
 show(0);
 </script></body></html>
