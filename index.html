@@ -15,6 +15,45 @@ const fields = {
 gtag('set', fields);
 gtag('js', new Date());
 gtag('config','G-25GRK2DDBZ',fields);
+// Each in-card link adds one hop. Native forwards preserve the existing hop.
+const raw = new URLSearchParams(location.search).get('gen');
+const depth = /^(?:0|[1-9]\d?)$/.test(raw) ? Number(raw) : 0;
+let finished = false;
+function emit(event, extra = {}) {
+  try {
+    gtag('event', event, {
+      send_to:'G-25GRK2DDBZ', ...fields,
+      card_version:'four_wishes',
+      share_generation:'G' + depth, ...extra
+    });
+  } catch (_) { /* Analytics must never interrupt the card. */ }
+}
+window.cardStats = Object.freeze({
+  next: Math.min(99, depth + 1),
+  share: () => emit('whatsapp_share_click'),
+  compose: () => emit('whatsapp_compose'),
+  complete() {
+    if (!finished) { finished = true; emit('card_complete'); }
+  }
+});
+document.addEventListener('DOMContentLoaded', () => {
+  // Only labelled voice tracks qualify. Music and sound effects are excluded.
+  const started = new WeakSet();
+  document.addEventListener('loadstart', e => started.delete(e.target), true);
+  document.addEventListener('ended', e => started.delete(e.target), true);
+  document.addEventListener('playing', e => {
+    const track = e.target;
+    if (!track.matches?.('audio[data-voice-lang],audio#narration') ||
+        track.paused || track.muted || track.volume === 0 || started.has(track)) return;
+    const code = track.dataset.voiceLang || track.lang;
+    const language = /^en(?:-|$)/i.test(code) ? 'English' :
+      /^(?:yue|zh-HK)(?:-|$)/i.test(code) ? 'Cantonese' : null;
+    if (!language) return;
+    started.add(track);
+    emit('narration_play', {voice_language:language});
+  }, true);
+  emit('card_open');
+}, {once:true});
 })();
 </script>
 <script async referrerpolicy="no-referrer" src="https://www.googletagmanager.com/gtag/js?id=G-25GRK2DDBZ"></script>
@@ -59,7 +98,7 @@ dialog{width:min(92vw,410px);max-height:calc(100dvh - 24px);overflow:auto;color:
 <img id="picture" hidden alt="">
 <section id="end" hidden><img src="cover.jpg" alt="四個願望大合照"><h2>四個願望<br>都變成真</h2><p><span>新一年，祝你有時間做鍾意嘅事，</span><span>有心情陪鍾意嘅人。新年快樂！</span></p><div id="recipient" hidden></div><div id="sender" hidden></div><div class="share-actions"><button id="share" class="gold" style="padding:0 22px;border-radius:32px">分享至 WhatsApp</button><button id="copy" style="border:1px solid #ffe6b642;border-radius:32px;font-size:14px">複製網址</button></div></section>
 <footer><button id="back">‹ 上一張</button><div id="dots"></div><button id="go" class="gold"></button></footer>
-<div id="notice" role="status" hidden></div><audio id="song" loop preload="none" src="music.mp3"></audio><audio id="narration" preload="none"></audio>
+<div id="notice" role="status" hidden></div><audio id="song" loop preload="none" src="music.mp3"></audio><audio id="narration" data-voice-lang="yue" preload="none"></audio>
 </main>
 <dialog id="personalise" aria-labelledby="personaliseTitle"><form id="personaliseForm"><h2 id="personaliseTitle">製作自己的賀卡</h2><p>請輸入你的名字及收卡人的名字，送出專屬的新年祝福。</p><label for="senderInput">你的名字（送卡人）</label><input id="senderInput" name="sender" type="text" required maxlength="30" placeholder="例如：小明" autocomplete="off"><label for="recipientInput">收卡人的名字</label><input id="recipientInput" name="recipient" type="text" required maxlength="30" placeholder="例如：陳小姐／好友們" autocomplete="off"><div class="dialog-actions"><button id="cancel" type="button">取消</button><button id="sendPersonalised" type="submit" class="gold">分享至 WhatsApp</button></div><div id="copyFallback" hidden><label for="personalLink">請長按以下網址複製：</label><input id="personalLink" readonly></div></form></dialog>
 <script>
@@ -77,13 +116,13 @@ $('sender').textContent=nameText?'— '+nameText+' 敬賀':'';
 let shareMode='whatsapp';
 const personalDialog=$('personalise'),personalForm=$('personaliseForm');
 function openPersonalise(mode){shareMode=mode;personalForm.reset();$('senderInput').setCustomValidity('');$('recipientInput').setCustomValidity('');$('copyFallback').hidden=true;$('sendPersonalised').textContent=mode==='copy'?'複製專屬網址':'分享至 WhatsApp';personalDialog.showModal();$('senderInput').focus()}
-$('share').onclick=()=>openPersonalise('whatsapp');
+$('share').onclick=()=>{window.cardStats.compose();openPersonalise('whatsapp')};
 $('copy').onclick=()=>openPersonalise('copy');
 $('cancel').onclick=()=>personalDialog.close();
 for(const id of ['senderInput','recipientInput'])$(id).addEventListener('input',()=>$(id).setCustomValidity(''));
-function personalisedURL(sender,recipient){const u=new URL(cardBase);u.searchParams.set('name',sender);u.searchParams.set('to',recipient);u.searchParams.set('lang','zh');return u.href}
+function personalisedURL(sender,recipient){const u=new URL(cardBase);u.searchParams.set('name',sender);u.searchParams.set('to',recipient);u.searchParams.set('lang','zh');u.searchParams.set('gen',window.cardStats.next);return u.href}
 personalForm.onsubmit=async e=>{e.preventDefault();const sender=cleanName($('senderInput').value),recipient=cleanName($('recipientInput').value);if(!sender||!recipient){const field=$(sender?'recipientInput':'senderInput');field.setCustomValidity('請輸入名字');field.reportValidity();return}
-const href=personalisedURL(sender,recipient);if(shareMode==='whatsapp'){personalDialog.close();location.href='https://wa.me/?text='+encodeURIComponent(href);return}
+const href=personalisedURL(sender,recipient);if(shareMode==='whatsapp'){window.cardStats.share();personalDialog.close();location.href='https://wa.me/?text='+encodeURIComponent(href);return}
 try{await navigator.clipboard.writeText(href);personalDialog.close();toast('已複製你的專屬賀卡網址')}catch{$('copyFallback').hidden=false;$('personalLink').value=href;$('personalLink').focus();$('personalLink').select()}};
 
 for(let i=0;i<22;i++){let star=document.createElement('b');star.textContent='✦';star.style.cssText='left:'+Math.random()*98+'%;top:'+Math.random()*44+'%;font-size:'+(6+Math.random()*13)+'px;animation-delay:-'+Math.random()*3+'s';$('hero').append(star)}
@@ -97,7 +136,12 @@ narration.onended=restoreMusic;
 narration.onerror=()=>{if(talking){silent();toast('暫時未能播放粵語旁白')}};
 $('voice').onclick=()=>{talking=!talking;$('voice').ariaPressed=String(talking);say()};
 $('music').onclick=async()=>{let a=$('song');if(a.paused){try{await a.play()}catch{toast('請再按一次音樂')}}else a.pause();$('music').ariaPressed=String(!a.paused)};
-function show(n){if(n<0||n>5)return;page=n;let card=n>0&&n<5;$('intro').hidden=$('hero').hidden=n!==0;$('picture').hidden=!card;$('end').hidden=n!==5;
+let seenWishes = 0;
+function show(n){if(n<0||n>5)return;page=n;
+if(n===0) seenWishes=0;
+if(n>=1 && n<=4) seenWishes |= 1 << (n-1);
+let card=n>0&&n<5;$('intro').hidden=$('hero').hidden=n!==0;$('picture').hidden=!card;$('end').hidden=n!==5;
+if(n===5 && seenWishes===15) window.cardStats.complete();
 if(card){$('picture').src=n+'.jpg';$('picture').alt=lines[n]}
 $('back').hidden=!n;$('back').textContent=n===1?'‹ 封面':'‹ 上一張';$('go').textContent=['打開賀卡  ›','下一張 ›','下一張 ›','下一張 ›','收祝福 ›','再睇一次'][n];$('go').style.margin=n?'0':'0 auto';$('status').textContent=card?'願望 '+n+' / 4':'';$('dots').hidden=!card;$('dots').innerHTML=[1,2,3,4].map(i=>'<i class="'+(i===n?'on':'')+'"></i>').join('');say()}
 $('go').onclick=()=>show((page+1)%6);$('back').onclick=()=>show(page-1);
