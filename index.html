@@ -90,13 +90,13 @@ b{position:absolute;pointer-events:none;color:#ffdf87;animation:blink 2s infinit
 
 #address{margin:1.5dvh auto 0;padding:0 6%;color:#ffda82;line-height:1.35;overflow-wrap:anywhere}#address span{display:block}#address span+span{margin-top:.5dvh}#end #recipient,#end #sender{font:600 clamp(14px,2.3dvh,21px) system-ui,sans-serif;color:#ffda82;line-height:1.35;overflow-wrap:anywhere;margin:.6dvh 0}#end{min-height:0;overflow:auto}#end img{width:min(60%,27dvh)}#end .share-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:10px}
 dialog{width:min(92vw,410px);max-height:calc(100dvh - 24px);overflow:auto;color:#fff7df;background:#142548;border:1px solid #ffe6b680;border-radius:20px;padding:22px;box-shadow:0 20px 70px #0009;text-align:left}dialog::backdrop{background:#04091dcc}dialog h2{font-size:22px;color:#ffda82;margin:0 0 8px}dialog p{font-size:14px;line-height:1.5;margin:0 0 16px}dialog label{display:block;font-size:15px;font-weight:600;margin:12px 0 6px}dialog input{display:block;width:100%;min-height:46px;border:1px solid #ffe6b680;border-radius:10px;background:#09132d;color:#fff7df;font:16px system-ui,sans-serif;padding:10px 12px}dialog input:focus{outline:2px solid #ffda82;outline-offset:2px}.dialog-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}.dialog-actions button{border-radius:30px;padding:0 18px;border:1px solid #ffe6b680}.dialog-actions .gold{border:0}#copyFallback{margin-top:14px}#copyFallback label{font-size:14px}
-</style><style>.hub-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;font:bold 14px system-ui;color:#fff2be;background:#170f32dc;border:1px solid #ffda8a88;border-radius:30px;text-decoration:none;padding:4px 13px;white-space:nowrap}.hub-link:focus-visible{outline:3px solid white}</style><style>#end #share,#personalise #sendPersonalised{background:#086443;color:white;border:1px solid #74efad;box-shadow:none;min-height:44px}#end .hub-link{min-height:36px;font-size:13px}#end .share-actions{align-items:center}#end img{max-height:21dvh;object-fit:contain}#personalise{max-height:92dvh;overflow:auto}</style></head><body>
+</style><style>#end #share,#personalise #sendPersonalised{background:#086443;color:white;border:1px solid #74efad;box-shadow:none;min-height:44px}#end .hub-link{min-height:36px;font-size:13px}#end .share-actions{align-items:center}#end img{max-height:21dvh;object-fit:contain}#personalise{max-height:92dvh;overflow:auto}</style><meta name="referrer" content="no-referrer"></head><body>
 <main id="book">
 <div aria-hidden="true" id="hero"></div>
 <header><button id="music" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 17V5l12-3v14M9 9l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg>音樂</button><span id="status" aria-live="polite"></span><button id="voice" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>粵語旁白</button></header>
 <section id="intro"><small>✦　2027 新年快樂　✦</small><h1>打工仔的<strong>四大願望</strong></h1><p>新一年，唔貪心，四個願望就夠！</p><p id="address" hidden><span id="to"></span><span id="from"></span></p></section>
 <img id="picture" hidden alt="">
-<section id="end" hidden><img src="cover.jpg" alt="四個願望大合照"><h2>四個願望<br>都變成真</h2><p><span>新一年，祝你有時間做鍾意嘅事，</span><span>有心情陪鍾意嘅人。新年快樂！</span></p><div id="recipient" hidden></div><div id="sender" hidden></div><div class="share-actions"><button id="share" class="gold" style="padding:0 22px;border-radius:32px">加名送畀朋友 ↗</button><button id="copy" style="border:1px solid #ffe6b642;border-radius:32px;font-size:14px">複製網址</button><a class="hub-link" href="https://plau2developer-coder.github.io/new-year-2027-ecard/cards/" referrerpolicy="no-referrer">睇另外兩張賀卡 →</a></div></section>
+<section id="end" hidden><img src="cover.jpg" alt="四個願望大合照"><h2>四個願望<br>都變成真</h2><p><span>新一年，祝你有時間做鍾意嘅事，</span><span>有心情陪鍾意嘅人。新年快樂！</span></p><div id="recipient" hidden></div><div id="sender" hidden></div><div class="share-actions"><button id="share" class="gold" style="padding:0 22px;border-radius:32px">揀卡送畀朋友 →</button><button id="copy" style="border:1px solid #ffe6b642;border-radius:32px;font-size:14px">複製網址</button></div></section>
 <footer><button id="back">‹ 上一張</button><div id="dots"></div><button id="go" class="gold"></button></footer>
 <div id="notice" role="status" hidden></div><audio id="song" loop preload="none" src="music.mp3"></audio><audio id="narration" data-voice-lang="yue" preload="none"></audio>
 </main>
@@ -116,7 +116,7 @@ $('sender').textContent=nameText?'— '+nameText+' 敬賀':'';
 let shareMode='whatsapp';
 const personalDialog=$('personalise'),personalForm=$('personaliseForm');
 function openPersonalise(mode){shareMode=mode;personalForm.reset();$('senderInput').setCustomValidity('');$('recipientInput').setCustomValidity('');$('copyFallback').hidden=true;$('sendPersonalised').textContent=mode==='copy'?'複製專屬網址':'分享至 WhatsApp';personalDialog.showModal();$('senderInput').focus()}
-$('share').onclick=()=>{window.cardStats.compose();openPersonalise('whatsapp')};
+$('share').onclick=()=>chooseGreeting();
 $('copy').onclick=()=>openPersonalise('copy');
 $('cancel').onclick=()=>personalDialog.close();
 for(const id of ['senderInput','recipientInput'])$(id).addEventListener('input',()=>$(id).setCustomValidity(''));
@@ -151,5 +151,12 @@ onkeydown=e=>{if(personalDialog.open||/^(INPUT|TEXTAREA|BUTTON)$/.test(e.target.
 document.onvisibilitychange=()=>{if(document.hidden){$('song').pause();$('music').ariaPressed='false';narration.pause();restoreMusic();talking=false;$('voice').ariaPressed='false'}};
 show(0);
 </script><script>
-(()=>{const gen=new URLSearchParams(location.search).get('gen');for(const a of document.querySelectorAll('.hub-link')){if(/^[1-9]\d?$/.test(gen))a.search='?gen='+gen;function label(){a.textContent=document.documentElement.lang.startsWith('en')?'More cards →':document.documentElement.lang==='zh-CN'?'更多贺卡 →':'睇另外兩張賀卡 →'}label();new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}})()
+function chooseGreeting(){
+  const hub=new URL('https://plau2developer-coder.github.io/new-year-2027-ecard/cards/');
+  const gen=new URLSearchParams(location.search).get('gen');
+  if(/^[1-9]\d?$/.test(gen)) hub.searchParams.set('gen',gen);
+  const language=document.documentElement.lang;
+  if(language==='en'||language==='zh-CN')hub.searchParams.set('lang',language);
+  location.assign(hub.href);
+}
 </script></body></html>
